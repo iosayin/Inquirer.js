@@ -308,7 +308,9 @@ export default class PromptsRunner<A extends Answers> {
 
     // Wrap the validate function to pass answers as second parameter for backward compatibility
     const wrappedQuestion = Object.assign({}, question, {
-      message,
+      // Typed as a string, but JS callers can omit it and a message function can return nothing.
+      // oxlint-disable-next-line typescript/no-unnecessary-condition
+      message: message ?? `${question.name}:`,
       default: defaultValue,
       choices,
       type,

@@ -691,6 +691,33 @@ describe('promptModule(...)', () => {
     expect(answers).toEqual({ name1: 'bar', name2: 'foo' });
   });
 
+  it('should default `message` to the question name', async () => {
+    const localPromptModule = createTestPromptModule();
+    // @ts-expect-error The types require a message, but JS callers can omit it.
+    const answers = localPromptModule([{ type: 'input', name: 'color' }]);
+
+    await screen.next();
+    expect(screen.getScreen()).toBe('? color:');
+
+    screen.type('red');
+    screen.keypress('enter');
+
+    await expect(answers).resolves.toEqual({ color: 'red' });
+    expect(screen.getScreen()).toBe('✔ color: red');
+  });
+
+  it('should default `message` to the question name if passed as a function returning nothing', async () => {
+    const answers = createTestPromptModule()([
+      { type: 'input', name: 'color', message: () => undefined },
+    ]);
+
+    await screen.next();
+    expect(screen.getScreen()).toBe('? color:');
+
+    screen.keypress('enter');
+    await expect(answers).resolves.toEqual({ color: '' });
+  });
+
   it('should parse `default` if passed as a function', async () => {
     await promptModule([
       {
